@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Live Form Validation</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            color: #333;
+            background: #fff5f5;
+        }
+
+        #signup {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        form {
+            padding: 16px;
+            background: #c62828;
+            border-radius: 15px;
+            width: 700px;
+            color: white;
+        }
+
+        label {
+            display: block;
+            margin-top: 16px;
+            font-size: 18px;
+            font-family: cursive;
+        }
+
+        input {
+            display: block;
+            margin-top: 8px;
+            width: 95%;
+            height: 40px;
+            border-radius: 6px;
+            border: none;
+            padding: 6px 12px;
+            font-size: 16px;
+            font-family: cursive;
+        }
+
+        button {
+            background-color: rgb(25, 255, 255);
+            display: block;
+            margin-top: 24px;
+            width: 100%;
+            height: 45px;
+            border-radius: 6px;
+            border: none;
+            font-size: 18px;
+            font-family: cursive;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: rgb(0, 200, 200);
+        }
+
+        .error {
+            color: #ffcccb;
+            font-size: 14px;
+            margin-top: 4px;
+            font-family: cursive;
+        }
+
+        .success {
+            color: #90ee90;
+            font-size: 16px;
+            margin-top: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+<section id="signup">
+    <div>
+        <form id="myForm" novalidate>
+            <label>Enter Name:</label>
+            <input type="text" id="username" required>
+            <span class="error" id="nameError"></span>
+
+            <label>Enter Date of Birth:</label>
+            <input type="date" id="dob" required>
+            <span class="error" id="dobError"></span>
+
+            <label>Mobile No.:</label>
+            <input type="tel" id="mobile" required>
+            <span class="error" id="mobileError"></span>
+
+            <label>Enter Email:</label>
+            <input type="email" id="email" required>
+            <span class="error" id="emailError"></span>
+
+            <button type="submit">Submit</button>
+            <p class="success" id="successMsg"></p>
+        </form>
+    </div>
+</section>
+
+<script>
+    const nameField = document.getElementById("username");
+    const dobField = document.getElementById("dob");
+    const mobileField = document.getElementById("mobile");
+    const emailField = document.getElementById("email");
+    const successMsg = document.getElementById("successMsg");
+
+    const nameError = document.getElementById("nameError");
+    const dobError = document.getElementById("dobError");
+    const mobileError = document.getElementById("mobileError");
+    const emailError = document.getElementById("emailError");
+
+    const nameRegex = /^[A-Za-z ]{3,}$/;
+    const mobileRegex = /^[6-9]\d{9}$/;
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
+    function validateName() {
+        if (!nameRegex.test(nameField.value.trim())) {
+            nameError.textContent = "\u26A0\uFE0F\ Enter a valid name (only letters, min 3 chars).";
+            return false;
+        }
+        nameError.textContent = "";
+        return true;
+    }
+
+    function validateDOB() {
+        const dob = dobField.value.trim();
+        if (dob === "") {
+            dobError.textContent = "\u26A0\uFE0F\ Date of Birth is required.";
+            return false;
+        }
+        const enteredDate = new Date(dob);
+        const today = new Date();
+        if (enteredDate > today) {
+            dobError.textContent = "\u26A0\uFE0F\ Date of Birth cannot be in the future.";
+            return false;
+        }
+        dobError.textContent = "";
+        return true;
+    }
+
+    function validateMobile() {
+        if (!mobileRegex.test(mobileField.value.trim())) {
+            mobileError.textContent = "\u26A0\uFE0F\ Enter a valid 10-digit Indian mobile number starting with 6-9.";
+            return false;
+        }
+        mobileError.textContent = "";
+        return true;
+    }
+
+    function validateEmail() {
+        if (!emailRegex.test(emailField.value.trim())) {
+            emailError.textContent = "\u26A0\uFE0F\ Enter a valid email address.";
+            return false;
+        }
+        emailError.textContent = "";
+        return true;
+    }
+
+    // Attach real-time validation
+    nameField.addEventListener("input", validateName);
+    dobField.addEventListener("change", validateDOB);
+    mobileField.addEventListener("input", validateMobile);
+    emailField.addEventListener("input", validateEmail);
+
+    document.getElementById("myForm").addEventListener("submit", function (event) {
+        event.preventDefault();
+        successMsg.textContent = "";
+
+        const validName = validateName();
+        const validDOB = validateDOB();
+        const validMobile = validateMobile();
+        const validEmail = validateEmail();
+
+        if (validName && validDOB && validMobile && validEmail) {
+            successMsg.textContent = "\u2705\ Form Submitted Successfully!";
+            document.getElementById("myForm").reset();
+        }
+    });
+</script>
+
+</body>
+</html>
